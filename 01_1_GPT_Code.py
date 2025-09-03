@@ -218,10 +218,13 @@ def run_mtf_pipeline(img: np.ndarray, cfg: Config):
     axes[1].set_xlabel("Distance along normal (pixels)")
     axes[1].set_ylabel("Intensity (ADU)")
 
+    pixel_size_mm = cfg.pixel_size_um * 1e-3
+    nyq = 1.0 / (2.0 * pixel_size_mm)
+
     axes[2].plot(freq_mm, mtf, lw=1)
-    axes[2].set_xlim(0, freq_mm.max())
+    axes[2].set_xlim(0, nyq)   # 🔑 나이퀴스트까지만 표시
     axes[2].set_ylim(0, 1.05)
-    axes[2].set_title(f"MTF (MTF50 ≈ {mtf50:.2f} cy/mm)")
+    axes[2].set_title(f"MTF (MTF50 ≈ {mtf50:.2f} cy/mm, Nyquist ≈ {nyq:.1f})")
     axes[2].set_xlabel("Spatial frequency (cycles/mm)")
     axes[2].set_ylabel("MTF")
 
@@ -252,8 +255,8 @@ if __name__ == "__main__":
             angle_deg=5.0,
             edge_gray_low=2000,
             edge_gray_high=12000,
-            blur_sigma_px=1.2,
-            noise_sigma_adu=50,
+            blur_sigma_px=1.8,
+            noise_sigma_adu=100,
             seed=42
         )
     else:
